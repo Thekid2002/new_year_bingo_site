@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Kongens nytårstale bingo</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #fff; color: #000; }
+    body {
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    main { width: min(100%, 640px); margin: 0 auto; }
+    h1 {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: clamp(1.25rem, 5.5vw, 2rem);
+      line-height: 1.1;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(4px, 1.5vw, 8px);
+    }
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: clamp(106px, 27vw, 154px);
+      margin: 0;
+      padding: clamp(5px, 1.6vw, 10px);
+      border: 2px solid #000;
+      border-radius: 8px;
+      background: #fff;
+      color: #000;
+      font: inherit;
+      font-size: clamp(.65rem, 2.8vw, .98rem);
+      font-weight: 700;
+      line-height: 1.12;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cell.free { background: #000; color: #fff; }
+    .cell::before,
+    .cell::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 125%;
+      height: 3px;
+      background: currentColor;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cell::before { transform: translate(-50%, -50%) rotate(45deg); }
+    .cell::after { transform: translate(-50%, -50%) rotate(-45deg); }
+    .cell[aria-pressed="true"]::before,
+    .cell[aria-pressed="true"]::after { opacity: 1; }
+    .cell:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+    @media (min-width: 700px) {
+      body { padding-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kongens nytårstale bingo</h1>
+    <div id="board" class="board" aria-label="Bingoplade"></div>
+  </main>
+  <script>
+    (() => {
+      const boards = [["Dolly Parton","FRI","Kongens nye portrætmaleri","Dronning Margrethe II broen indvies","Folketingsvalg","VM i fodbold","FRI","Statsbesøg","FRI","GTA 6","Håndboldherrerne vinder EM","Royal Run 2026"],["Statsbesøg","FRI","Six seven","GTA 6","Krigen i Ukraine","Dronning Margrethe II broen indvies","Dolly Parton","FRI","Dronning Mary","Jonas Vingegaard","Kong Harald V","FRI"],["Six seven","Krigen i Ukraine","Kong Harald V","FRI","Grønlandsaftalen","Håndboldherrerne vinder EM","FRI","Prinsesse Isabellas værnepligt","Royal Run 2026","Kongens nye portrætmaleri","Fødevarepriser","FRI"],["FRI","Prinsesse Isabellas værnepligt","Gud bevare Danmark","Kong Harald V","FRI","Rigsfællesskabet","Fødevarepriser","Prins Vincent og prinsesse Josephines konfirmation","VM i fodbold","Folketingsvalg","FRI","Kunstig intelligens"],["Grønlandsaftalen","FRI","Rasmus Wallbridge","Prins Vincent og prinsesse Josephines konfirmation","Dronning Mary","Sønderthon 2.0","FRI","Prinsesse Isabellas værnepligt","Ulve","Gud bevare Danmark","FRI","Rigsfællesskabet"],["Jonas Vingegaard","Ulve","FRI","Rigsfællesskabet","FRI","Six seven","Krigen i Ukraine","Sønderthon 2.0","Gud bevare Danmark","Rasmus Wallbridge","Kunstig intelligens","FRI"]];
+      const requested = Number(new URLSearchParams(window.location.search).get('board'));
+      const boardIndex = Number.isInteger(requested) && requested >= 1 && requested <= boards.length
+        ? requested - 1
+        : 0;
+      const board = document.getElementById('board');
+
+      boards[boardIndex].forEach((text) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = text === 'FRI' ? 'cell free' : 'cell';
+        cell.textContent = text;
+        cell.setAttribute('aria-pressed', 'false');
+        cell.addEventListener('click', () => {
+          const crossed = cell.getAttribute('aria-pressed') === 'true';
+          cell.setAttribute('aria-pressed', String(!crossed));
+        });
+        board.appendChild(cell);
+      });
+    })();
+  </script>
+</body>
+</html>
